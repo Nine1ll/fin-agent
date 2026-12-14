@@ -1,0 +1,12 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17   # Postgres 17 + 벡터 검색 확장 (2주차 RAG에서 사용)
+    container_name: fin-agent-db
+    env_file: .env                  # .env의 POSTGRES_* 값을 읽어옴
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # 컨테이너를 꺼도 데이터 유지
+
+volumes:
+  pgdata:
