@@ -32,6 +32,16 @@ def test_intr_rate_변환(입력, 기대값):
     raw = {**SAMPLE_SAVING_OPTION, "intr_rate": 입력}
     assert to_saving_option_row(raw)["intr_rate"] == 기대값
 
-@pytest.mark.skip(reason="아직 작성 전")
+
 def test_DB에_없는_필드는_결과에서_뺀다():
-    pass
+    row = to_saving_option_row({**SAMPLE_SAVING_OPTION})
+    assert set(row.keys()) == {
+        'dcls_month',
+        'fin_co_no',
+        'fin_prdt_cd',
+        'save_trm',
+        'rsrv_type',
+        'intr_rate_type',
+        'intr_rate',
+        'intr_rate2'
+    }
