@@ -9,6 +9,7 @@ if not DATABASE_URL:
 
 engine = create_engine(DATABASE_URL)
 
-with engine.connect() as conn:
-    result = conn.execute(text("SELECT 1"))
-    print(result.scalar())
+if __name__ == "__main__":
+    with engine.connect() as conn:
+        result = conn.execute(text("SELECT 1"))
+        print(result.scalar())
