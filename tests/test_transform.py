@@ -1,6 +1,6 @@
 from decimal import Decimal
 import pytest
-from ingestion.transform import to_saving_option_row, to_deposit_option_row, to_saving_base_row, to_deposit_base_row
+from ingestion.transform import to_saving_option_row, to_deposit_option_row, to_saving_base_row, to_deposit_base_row, to_financial_company_row
 
 
 SAMPLE_SAVING_OPTION = {
@@ -57,6 +57,14 @@ SAMPLE_DEPOSIT_BASE = {
     'dcls_end_day': '99991231', 
     'fin_co_subm_day': '202612211526'
     }
+SAMPLE_FINANCIAL_COMPANY = {
+    'dcls_month': '202612', 
+    'fin_co_no': '0010001', 
+    'kor_co_nm': '우리은행', 
+    'dcls_chrg_man': '개인상품마케팅부, 1588-5000\n부동산금융부,  1588-5000', 
+    'homp_url': 'https://spot.wooribank.com/pot/Dream?withyou=po', 
+    'cal_tel': '15885000'
+}
 
 @pytest.mark.parametrize(
         "sample, converter",
@@ -95,10 +103,11 @@ def test_max_limit_변환(입력, 기대값, sample, converter):
     ids=['end_strip','normal','None']
 )
 def test_긴_문장의_줄끝_공백을_정리한다(입력, 기대값, sample, converter):
-    raw = {**sample, "mtrt_int": 입력, "spcl_cnd": 입력}
+    raw = {**sample, "mtrt_int": 입력, "spcl_cnd": 입력, "etc_note": 입력}
     row = converter(raw)
     assert row["mtrt_int"] == 기대값
     assert row["spcl_cnd"] == 기대값
+    assert row["etc_note"] == 기대값 # 줄 끝 공백이 있는 행 saving 25개, deposit 32개 확인
 
 @pytest.mark.parametrize(
         "sample, converter",
@@ -137,8 +146,9 @@ def test_intr_rate_변환(입력, 기대값, sample, converter):
             (SAMPLE_DEPOSIT_OPTION, to_deposit_option_row, {'dcls_month','fin_co_no','fin_prdt_cd','save_trm','intr_rate_type','intr_rate','intr_rate2'}),
             (SAMPLE_SAVING_BASE, to_saving_base_row, {'dcls_month','fin_co_no','fin_prdt_cd','fin_prdt_nm','join_way','mtrt_int','spcl_cnd','join_deny','join_member','etc_note','max_limit'}),
             (SAMPLE_DEPOSIT_BASE, to_deposit_base_row, {'dcls_month','fin_co_no','fin_prdt_cd','fin_prdt_nm','join_way','mtrt_int','spcl_cnd','join_deny','join_member','etc_note','max_limit'}),
+            (SAMPLE_FINANCIAL_COMPANY, to_financial_company_row, {'dcls_month','fin_co_no','kor_co_nm','homp_url','cal_tel'})
         ],
-        ids=['saving_option', 'deposit_option', 'saving_base', 'deposit_base']
+        ids=['saving_option', 'deposit_option', 'saving_base', 'deposit_base', 'financial_company']
 )
 def test_DB에_없는_필드는_결과에서_뺀다(sample, converter, keys):
     row = converter({**sample})

@@ -1,7 +1,7 @@
 repos:
   # 1. 커밋 메시지 형식 검사 (Conventional Commits)
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.21.0
+    rev: v4.20.6
     hooks:
       - id: commitizen
         stages: [commit-msg]
