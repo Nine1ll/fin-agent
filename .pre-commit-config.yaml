@@ -1,0 +1,17 @@
+repos:
+  # 1. 커밋 메시지 형식 검사 (Conventional Commits)
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.21.0
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+
+  # 2. Jira 키 포함 여부 검사
+  - repo: local
+    hooks:
+      - id: jira-key
+        name: 커밋 메시지에 Jira 키(FIN-숫자) 포함
+        language: pygrep
+        entry: 'FIN-[0-9]+'
+        args: [--negate]
+        stages: [commit-msg]
