@@ -1,8 +1,6 @@
-# TODO 테스트 케이스
-# - DB에 없는 필드는 결과에서 뺀다
 from decimal import Decimal
 import pytest
-from ingestion.transform import to_saving_option_row
+from ingestion.transform import to_saving_option_row, to_deposit_option_row
 
 
 SAMPLE_SAVING_OPTION = {
@@ -18,30 +16,57 @@ SAMPLE_SAVING_OPTION = {
     "intr_rate2": 3.1,
 }
 
-def test_save_trm_문자열을_정수로_바꾼다():
-    raw = {**SAMPLE_SAVING_OPTION}
-    row = to_saving_option_row(raw)
+SAMPLE_DEPOSIT_OPTION = {
+    "dcls_month": "202611",
+    "fin_co_no": "0010001",
+    "fin_prdt_cd": "WR0001F",
+    "save_trm": "12",
+    "intr_rate_type": "S",
+    "intr_rate_type_nm": "단리",
+    "intr_rate": 2.7,
+    "intr_rate2": 3.1,
+}
+
+@pytest.mark.parametrize(
+        "sample, converter",
+        [
+            (SAMPLE_SAVING_OPTION, to_saving_option_row),
+            (SAMPLE_DEPOSIT_OPTION, to_deposit_option_row),
+        ],
+        ids=['saving', 'deposit']
+)
+def test_trm_문자열을_정수로_바꾼다(sample, converter):
+    raw = {**sample}
+    row = converter(raw)
     assert row['save_trm'] == 12
 
+
+@pytest.mark.parametrize(
+        "sample, converter",
+        [
+            (SAMPLE_SAVING_OPTION, to_saving_option_row),
+            (SAMPLE_DEPOSIT_OPTION, to_deposit_option_row),
+        ],
+        ids=['saving', 'deposit']
+)
 @pytest.mark.parametrize("입력, 기대값", [
     (2.7, Decimal('2.7')),
     (0, Decimal("0")),
     (None, None)
 ]) 
-def test_intr_rate_변환(입력, 기대값):
-    raw = {**SAMPLE_SAVING_OPTION, "intr_rate": 입력}
-    assert to_saving_option_row(raw)["intr_rate"] == 기대값
+def test_intr_rate_변환(입력, 기대값, sample, converter):
+    raw = {**sample, "intr_rate": 입력}
+    assert converter(raw)["intr_rate"] == 기대값
 
 
-def test_DB에_없는_필드는_결과에서_뺀다():
-    row = to_saving_option_row({**SAMPLE_SAVING_OPTION})
-    assert set(row.keys()) == {
-        'dcls_month',
-        'fin_co_no',
-        'fin_prdt_cd',
-        'save_trm',
-        'rsrv_type',
-        'intr_rate_type',
-        'intr_rate',
-        'intr_rate2'
-    }
+@pytest.mark.parametrize(
+        "sample, converter, keys",
+        [
+            (SAMPLE_SAVING_OPTION, to_saving_option_row, {'dcls_month','fin_co_no','fin_prdt_cd','save_trm','rsrv_type','intr_rate_type','intr_rate','intr_rate2'}),
+            (SAMPLE_DEPOSIT_OPTION, to_deposit_option_row, {'dcls_month','fin_co_no','fin_prdt_cd','save_trm','intr_rate_type','intr_rate','intr_rate2'})
+        ],
+        ids=['saving', 'deposit']
+)
+def test_DB에_없는_필드는_결과에서_뺀다(sample, converter, keys):
+    row = converter({**sample})
+    assert set(row.keys()) == keys
